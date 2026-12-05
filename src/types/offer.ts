@@ -21,9 +21,7 @@ export type City = {
   location: Location;
 };
 
-export type Host = User & {
-  description: string;
-};
+export type Host = User;
 
 export type Offer = {
   id: string;

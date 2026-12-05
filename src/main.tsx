@@ -5,6 +5,7 @@ import CitiesList from './component/cities-list/cities-list';
 import OffersList from './component/offersList/OffersList';
 import Map from './component/map/Map';
 import Sorting from './component/sorting/sorting';
+import Spinner from './component/spinner/spinner';
 import { CITIES, CITY_NAMES, DEFAULT_SORTING } from './const';
 import { changeCity } from './store/action';
 import { sortOffers } from './utils/sorting';
@@ -15,6 +16,7 @@ import type { State } from './types/state';
 function Main(): JSX.Element {
   const city = useSelector((state: State) => state.city);
   const offers = useSelector((state: State) => state.offers);
+  const isOffersLoading = useSelector((state: State) => state.isOffersLoading);
   const dispatch = useDispatch();
 
   const [currentSorting, setCurrentSorting] = useState<SortingOption>(DEFAULT_SORTING);
@@ -41,6 +43,10 @@ function Main(): JSX.Element {
   const handleCardHover = (id: string | null) => {
     setActiveOfferId(id);
   };
+
+  if (isOffersLoading) {
+    return <Spinner />;
+  }
 
   return (
     <div className="page page--gray page--main">
