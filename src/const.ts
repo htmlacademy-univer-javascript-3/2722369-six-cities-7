@@ -1,6 +1,12 @@
 import type { City, CityName, OfferType } from './types/offer';
 import type { SortingOption } from './types/sorting';
 
+export enum AuthorizationStatus {
+  Auth = 'Auth',
+  NoAuth = 'NoAuth',
+  Unknown = 'Unknown',
+}
+
 export const OFFER_TYPE_LABELS: Record<OfferType, string> = {
   apartment: 'Apartment',
   room: 'Room',

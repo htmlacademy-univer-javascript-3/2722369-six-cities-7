@@ -20,7 +20,7 @@ function App({ reviews }: AppProps): JSX.Element {
         <Route
           path="/favorites"
           element={
-            <PrivateRoute isAuthorized>
+            <PrivateRoute>
               <Favorites />
             </PrivateRoute>
           }

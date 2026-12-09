@@ -6,18 +6,21 @@ import OffersList from './component/offersList/OffersList';
 import Map from './component/map/Map';
 import Sorting from './component/sorting/sorting';
 import Spinner from './component/spinner/spinner';
-import { CITIES, CITY_NAMES, DEFAULT_SORTING } from './const';
+import { CITIES, CITY_NAMES, DEFAULT_SORTING, AuthorizationStatus } from './const';
 import { changeCity } from './store/action';
+import { logout } from './store/api-actions';
 import { sortOffers } from './utils/sorting';
 import type { CityName } from './types/offer';
 import type { SortingOption } from './types/sorting';
-import type { State } from './types/state';
+import type { AppDispatch, State } from './types/state';
 
 function Main(): JSX.Element {
   const city = useSelector((state: State) => state.city);
   const offers = useSelector((state: State) => state.offers);
   const isOffersLoading = useSelector((state: State) => state.isOffersLoading);
-  const dispatch = useDispatch();
+  const authorizationStatus = useSelector((state: State) => state.authorizationStatus);
+  const user = useSelector((state: State) => state.user);
+  const dispatch = useDispatch<AppDispatch>();
 
   const [currentSorting, setCurrentSorting] = useState<SortingOption>(DEFAULT_SORTING);
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
@@ -44,6 +47,12 @@ function Main(): JSX.Element {
     setActiveOfferId(id);
   };
 
+  const handleSignOut = () => {
+    dispatch(logout());
+  };
+
+  const favoriteOffersCount = offers.filter((offer) => offer.isFavorite).length;
+
   if (isOffersLoading) {
     return <Spinner />;
   }
@@ -60,19 +69,38 @@ function Main(): JSX.Element {
             </div>
             <nav className="header__nav">
               <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <Link className="header__nav-link header__nav-link--profile" to="/favorites">
-                    <div className="header__avatar-wrapper user__avatar-wrapper">
-                    </div>
-                    <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
-                    <span className="header__favorite-count">3</span>
-                  </Link>
-                </li>
-                <li className="header__nav-item">
-                  <a className="header__nav-link" href="#">
-                    <span className="header__signout">Sign out</span>
-                  </a>
-                </li>
+                {authorizationStatus === AuthorizationStatus.Auth ? (
+                  <>
+                    <li className="header__nav-item user">
+                      <Link className="header__nav-link header__nav-link--profile" to="/favorites">
+                        <div className="header__avatar-wrapper user__avatar-wrapper">
+                        </div>
+                        <span className="header__user-name user__name">{user?.email}</span>
+                        <span className="header__favorite-count">{favoriteOffersCount}</span>
+                      </Link>
+                    </li>
+                    <li className="header__nav-item">
+                      <a
+                        className="header__nav-link"
+                        href="#"
+                        onClick={(evt) => {
+                          evt.preventDefault();
+                          handleSignOut();
+                        }}
+                      >
+                        <span className="header__signout">Sign out</span>
+                      </a>
+                    </li>
+                  </>
+                ) : (
+                  <li className="header__nav-item user">
+                    <Link className="header__nav-link header__nav-link--profile" to="/login">
+                      <div className="header__avatar-wrapper user__avatar-wrapper">
+                      </div>
+                      <span className="header__login">Sign in</span>
+                    </Link>
+                  </li>
+                )}
               </ul>
             </nav>
           </div>

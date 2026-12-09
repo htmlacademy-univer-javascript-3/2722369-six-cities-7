@@ -1,6 +1,43 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, Navigate } from 'react-router-dom';
+import { AuthorizationStatus } from '../const';
+import { login } from '../store/api-actions';
+import type { ChangeEvent, FormEvent } from 'react';
+import type { AppDispatch, State } from '../types/state';
 
-export default function Login() {
+type LoginFormState = {
+  email: string;
+  password: string;
+};
+
+const INITIAL_FORM_STATE: LoginFormState = {
+  email: '',
+  password: '',
+};
+
+function Login(): JSX.Element {
+  const [formData, setFormData] = useState<LoginFormState>(INITIAL_FORM_STATE);
+  const authorizationStatus = useSelector((state: State) => state.authorizationStatus);
+  const dispatch = useDispatch<AppDispatch>();
+
+  const handleEmailChange = (evt: ChangeEvent<HTMLInputElement>) => {
+    setFormData((prevFormData) => ({ ...prevFormData, email: evt.target.value }));
+  };
+
+  const handlePasswordChange = (evt: ChangeEvent<HTMLInputElement>) => {
+    setFormData((prevFormData) => ({ ...prevFormData, password: evt.target.value }));
+  };
+
+  const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
+    evt.preventDefault();
+    dispatch(login(formData));
+  };
+
+  if (authorizationStatus === AuthorizationStatus.Auth) {
+    return <Navigate to="/" replace />;
+  }
+
   return (
     <div className="page page--gray page--login">
       <header className="header">
@@ -19,14 +56,30 @@ export default function Login() {
         <div className="page__login-container container">
           <section className="login">
             <h1 className="login__title">Sign in</h1>
-            <form className="login__form form" action="#" method="post">
+            <form className="login__form form" action="#" method="post" onSubmit={handleSubmit}>
               <div className="login__input-wrapper form__input-wrapper">
                 <label className="visually-hidden">E-mail</label>
-                <input className="login__input form__input" type="email" name="email" placeholder="Email" required />
+                <input
+                  className="login__input form__input"
+                  type="email"
+                  name="email"
+                  placeholder="Email"
+                  value={formData.email}
+                  onChange={handleEmailChange}
+                  required
+                />
               </div>
               <div className="login__input-wrapper form__input-wrapper">
                 <label className="visually-hidden">Password</label>
-                <input className="login__input form__input" type="password" name="password" placeholder="Password" required />
+                <input
+                  className="login__input form__input"
+                  type="password"
+                  name="password"
+                  placeholder="Password"
+                  value={formData.password}
+                  onChange={handlePasswordChange}
+                  required
+                />
               </div>
               <button className="login__submit form__submit button" type="submit">Sign in</button>
             </form>
@@ -43,3 +96,5 @@ export default function Login() {
     </div>
   );
 }
+
+export default Login;
