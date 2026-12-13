@@ -5,13 +5,8 @@ import Favorites from './pages/Favorites';
 import Offer from './pages/Offer';
 import NotFound from './pages/NotFound';
 import PrivateRoute from './component/private-route/private-route';
-import type { Review } from './types/review';
 
-type AppProps = {
-  reviews: Review[];
-};
-
-function App({ reviews }: AppProps): JSX.Element {
+function App(): JSX.Element {
   return (
     <BrowserRouter>
       <Routes>
@@ -25,7 +20,7 @@ function App({ reviews }: AppProps): JSX.Element {
             </PrivateRoute>
           }
         />
-        <Route path="/offer/:id" element={<Offer reviews={reviews} />} />
+        <Route path="/offer/:id" element={<Offer />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

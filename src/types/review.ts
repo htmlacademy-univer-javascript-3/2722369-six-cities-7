@@ -7,3 +7,8 @@ export type Review = {
   comment: string;
   date: string;
 };
+
+export type ReviewData = {
+  comment: string;
+  rating: number;
+};

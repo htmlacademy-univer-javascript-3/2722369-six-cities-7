@@ -1,6 +1,13 @@
 import { Fragment, useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { MAX_REVIEW_LENGTH, MIN_REVIEW_LENGTH } from '../../const';
+import { postReview } from '../../store/api-actions';
+import type { ChangeEvent, FormEvent } from 'react';
+import type { AppDispatch, State } from '../../types/state';
+
+type ReviewFormProps = {
+  offerId: string;
+};
 
 type ReviewFormState = {
   rating: number;
@@ -26,10 +33,14 @@ const INITIAL_FORM_STATE: ReviewFormState = {
   review: '',
 };
 
-function ReviewForm(): JSX.Element {
+function ReviewForm({ offerId }: ReviewFormProps): JSX.Element {
   const [formData, setFormData] = useState<ReviewFormState>(INITIAL_FORM_STATE);
+  const isReviewPosting = useSelector((state: State) => state.isReviewPosting);
+  const dispatch = useDispatch<AppDispatch>();
 
-  const isSubmitDisabled = formData.rating === 0 || formData.review.length < MIN_REVIEW_LENGTH;
+  const isSubmitDisabled = formData.rating === 0
+    || formData.review.length < MIN_REVIEW_LENGTH
+    || isReviewPosting;
 
   const handleRatingChange = (evt: ChangeEvent<HTMLInputElement>) => {
     setFormData((prevFormData) => ({ ...prevFormData, rating: Number(evt.target.value) }));
@@ -41,7 +52,11 @@ function ReviewForm(): JSX.Element {
 
   const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
-    // Отправка отзыва на сервер появится в следующем задании
+
+    dispatch(postReview({ offerId, comment: formData.review, rating: formData.rating }))
+      .unwrap()
+      .then(() => setFormData(INITIAL_FORM_STATE))
+      .catch(() => undefined);
   };
 
   return (
