@@ -1,9 +1,9 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Main from './main';
-import Login from './pages/Login';
-import Favorites from './pages/Favorites';
-import Offer from './pages/Offer';
-import NotFound from './pages/NotFound';
+import Login from './pages/login';
+import Favorites from './pages/favorites';
+import Offer from './pages/offer';
+import NotFound from './pages/not-found';
 import PrivateRoute from './component/private-route/private-route';
 
 function App(): JSX.Element {

@@ -1,4 +1,4 @@
-import Review from '../review/Review';
+import Review from '../review/review';
 import type { Review as ReviewType } from '../../types/review';
 
 type ReviewsListProps = {

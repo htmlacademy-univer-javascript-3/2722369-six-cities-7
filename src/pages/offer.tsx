@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
-import Map from '../component/map/Map';
-import OffersList from '../component/offersList/OffersList';
-import ReviewsList from '../component/reviewsList/ReviewsList';
-import ReviewForm from '../component/reviewForm/ReviewForm';
+import Map from '../component/map/map';
+import OffersList from '../component/offers-list/offers-list';
+import ReviewsList from '../component/reviews-list/reviews-list';
+import ReviewForm from '../component/review-form/review-form';
 import Spinner from '../component/spinner/spinner';
-import NotFound from './NotFound';
+import NotFound from './not-found';
 import { AuthorizationStatus, OFFER_TYPE_LABELS, RATING_PERCENT_PER_POINT } from '../const';
 import { fetchNearbyOffers, fetchOffer, fetchReviews } from '../store/api-actions';
 import type { AppDispatch, State } from '../types/state';

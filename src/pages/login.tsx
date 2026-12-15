@@ -16,7 +16,6 @@ const INITIAL_FORM_STATE: LoginFormState = {
   password: '',
 };
 
-// маска пароля: пробелы недопустимы
 const PASSWORD_PATTERN = '\\S+';
 
 function Login(): JSX.Element {
