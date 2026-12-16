@@ -16,6 +16,8 @@ const INITIAL_FORM_STATE: LoginFormState = {
   password: '',
 };
 
+const PASSWORD_PATTERN = '\\S+';
+
 function Login(): JSX.Element {
   const [formData, setFormData] = useState<LoginFormState>(INITIAL_FORM_STATE);
   const authorizationStatus = useSelector((state: State) => state.authorizationStatus);
@@ -78,6 +80,7 @@ function Login(): JSX.Element {
                   placeholder="Password"
                   value={formData.password}
                   onChange={handlePasswordChange}
+                  pattern={PASSWORD_PATTERN}
                   required
                 />
               </div>

@@ -1,33 +1,43 @@
-import { useSelector } from 'react-redux';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
-import Map from '../component/map/Map';
-import OffersList from '../component/offersList/OffersList';
-import ReviewsList from '../component/reviewsList/ReviewsList';
-import ReviewForm from '../component/reviewForm/ReviewForm';
-import NotFound from './NotFound';
-import { OFFER_TYPE_LABELS, RATING_PERCENT_PER_POINT } from '../const';
-import type { Review as ReviewType } from '../types/review';
-import type { State } from '../types/state';
+import Map from '../component/map/map';
+import OffersList from '../component/offers-list/offers-list';
+import ReviewsList from '../component/reviews-list/reviews-list';
+import ReviewForm from '../component/review-form/review-form';
+import Spinner from '../component/spinner/spinner';
+import NotFound from './not-found';
+import { AuthorizationStatus, OFFER_TYPE_LABELS, RATING_PERCENT_PER_POINT } from '../const';
+import { fetchNearbyOffers, fetchOffer, fetchReviews } from '../store/api-actions';
+import type { AppDispatch, State } from '../types/state';
 
-type OfferProps = {
-  reviews: ReviewType[];
-};
-
-const NEAR_PLACES_COUNT = 3;
-
-function Offer({ reviews }: OfferProps): JSX.Element {
+function Offer(): JSX.Element {
   const { id } = useParams<{ id: string }>();
-  const offers = useSelector((state: State) => state.offers);
+  const dispatch = useDispatch<AppDispatch>();
 
-  const currentOffer = offers.find((item) => item.id === id);
+  const currentOffer = useSelector((state: State) => state.currentOffer);
+  const nearbyOffers = useSelector((state: State) => state.nearbyOffers);
+  const reviews = useSelector((state: State) => state.reviews);
+  const isCurrentOfferNotFound = useSelector((state: State) => state.isCurrentOfferNotFound);
+  const authorizationStatus = useSelector((state: State) => state.authorizationStatus);
 
-  if (!currentOffer) {
+  useEffect(() => {
+    if (id === undefined) {
+      return;
+    }
+
+    dispatch(fetchOffer(id));
+    dispatch(fetchNearbyOffers(id));
+    dispatch(fetchReviews(id));
+  }, [id, dispatch]);
+
+  if (isCurrentOfferNotFound) {
     return <NotFound />;
   }
 
-  const nearPlaces = offers
-    .filter((item) => item.city.name === currentOffer.city.name && item.id !== currentOffer.id)
-    .slice(0, NEAR_PLACES_COUNT);
+  if (currentOffer === null || currentOffer.id !== id) {
+    return <Spinner />;
+  }
 
   const bookmarkButtonClassName = currentOffer.isFavorite
     ? 'offer__bookmark-button offer__bookmark-button--active button'
@@ -36,6 +46,8 @@ function Offer({ reviews }: OfferProps): JSX.Element {
   const hostAvatarWrapperClassName = currentOffer.host.isPro
     ? 'offer__avatar-wrapper offer__avatar-wrapper--pro user__avatar-wrapper'
     : 'offer__avatar-wrapper user__avatar-wrapper';
+
+  const isAuthorized = authorizationStatus === AuthorizationStatus.Auth;
 
   return (
     <div className="page">
@@ -154,20 +166,20 @@ function Offer({ reviews }: OfferProps): JSX.Element {
               </div>
               <section className="offer__reviews reviews">
                 <ReviewsList reviews={reviews} />
-                <ReviewForm />
+                {isAuthorized && <ReviewForm offerId={currentOffer.id} />}
               </section>
             </div>
           </div>
           <section className="offer__map map">
-            <Map city={currentOffer.city} offers={nearPlaces} />
+            <Map city={currentOffer.city} offers={nearbyOffers} />
           </section>
         </section>
-        {nearPlaces.length > 0 && (
+        {nearbyOffers.length > 0 && (
           <div className="container">
             <section className="near-places places">
               <h2 className="near-places__title">Other places in the neighbourhood</h2>
               <OffersList
-                offers={nearPlaces}
+                offers={nearbyOffers}
                 variant="near"
                 listClassName="near-places__list places__list"
               />

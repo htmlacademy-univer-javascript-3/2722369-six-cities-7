@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import PlaceCard from '../placeCard/PlaceCard';
-import type { PlaceCardVariant } from '../placeCard/PlaceCard';
+import PlaceCard from '../place-card/place-card';
+import type { PlaceCardVariant } from '../place-card/place-card';
 import type { Offer } from '../../types/offer';
 
 type OffersListProps = {

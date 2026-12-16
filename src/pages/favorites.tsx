@@ -1,7 +1,7 @@
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import OffersList from '../component/offersList/OffersList';
-import FavoritesEmpty from './FavoritesEmpty';
+import OffersList from '../component/offers-list/offers-list';
+import FavoritesEmpty from './favorites-empty';
 import type { State } from '../types/state';
 
 function Favorites(): JSX.Element {
